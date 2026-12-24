@@ -73,6 +73,8 @@ A dedicated VM or host is strongly preferred so you can snapshot before upgrades
    - Use a static IPv4 address (or router DHCP reservation) so `ADMIN_CIDRS`, syslog senders, TLS SANs (`TLS_SERVER_NAME`), and endpoint agents do not break on DHCP lease changes.
 5. **Local AI integration (Ollama).**
    - To enable local AI alert analysis without cloud API keys, set `AI_ENDPOINTS="http://127.0.0.1:11434"` (or your LAN Ollama URL) in `config/soda-exsiem.conf`.
+6. **Self-signed TLS trust for endpoint agents.**
+   - When `TLS_MODE="self-signed"`, `20-install-exsiem.sh` (and `deploy-linux-agents.sh --local`) publishes the public certificate to `/var/lib/exsiem/agent-server-ca.crt` (mode `0644`) and sets `AGENT_SERVER_CA_FILE` in `/opt/exsiem/.env` so all generated Linux, Windows, and macOS installers automatically verify the server's self-signed certificate.
 
 ---
 

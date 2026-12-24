@@ -53,6 +53,14 @@ if [[ "$reviewed" != yes ]]; then
 fi
 cd "$EXSIEM_SRC"
 bash install.sh "${args[@]}"
+if [[ "$TLS_MODE" == "self-signed" && -f /etc/exsiem/tls/server.crt ]]; then
+    say "Publishing self-signed server certificate for endpoint agents (AGENT_SERVER_CA_FILE)"
+    install -d -m 0755 /var/lib/exsiem
+    install -m 0644 /etc/exsiem/tls/server.crt /var/lib/exsiem/agent-server-ca.crt
+    set_env_kv AGENT_SERVER_CA_FILE /var/lib/exsiem/agent-server-ca.crt
+    systemctl restart exsiem
+    ok "Endpoint installers will now automatically carry /var/lib/exsiem/agent-server-ca.crt"
+fi
 echo
 ok "ExSIEM installed. Next: sudo bash scripts/30-lockdown-firewall.sh"
 echo "Open the console at https://<this-server>/register from an ADMIN_CIDRS address. The one-time bootstrap token is in: journalctl -u exsiem"
