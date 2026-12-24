@@ -48,6 +48,7 @@ Then follow [docs/RUNBOOK.md](docs/RUNBOOK.md) for the first login. Optional: `s
 | `50-send-test-logs.sh` | No | 31 fake syslog lines (RFC 5737 address) |
 | `60-backup-secrets.sh` | No | archives `/opt/exsiem/.env` and `/etc/exsiem`, encrypted with gpg when available |
 | `install-all.sh` | Yes | guided end-to-end runner executing steps `00` → `10` → `20` → `30` → `40` → `60` |
+| `deploy-linux-agents.sh` | Yes | enrolls this host (`--local`) and/or remote Linux hosts over SSH using a Fleet Enrollment Token (`EXSIEM_ENROLL_TOKEN`) |
 | `90-uninstall.sh` | Yes | ExSIEM's uninstaller, then this project's firewall rules |
 
 ## Why the extra steps
