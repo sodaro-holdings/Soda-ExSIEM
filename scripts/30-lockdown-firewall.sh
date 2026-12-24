@@ -28,5 +28,13 @@ if [[ "${STRICT_SYSLOG:-no}" == "yes" ]]; then
     systemctl restart exsiem
     ok "Syslog now accepts only senders that have a Log Source (SYSLOG_REQUIRE_SOURCE_MATCH=1)"
 fi
+open_any=$(ufw status | awk '/ALLOW/ && /Anywhere/ && ($1 ~ /^(80|443|5000|5044|5514)/ || /Nginx/)' || true)
+if [[ -n "$open_any" ]]; then
+    warn "Some SIEM UFW rules still allow Anywhere (check IPv6 rules manually):"
+    echo "$open_any"
+fi
+if systemctl is-active --quiet docker 2>/dev/null; then
+    warn "Docker is active: verify /etc/ufw/after.rules enforces DOCKER-USER so containers cannot bypass UFW."
+fi
 ufw status numbered
 ok "Firewall scoped. Next: sudo bash scripts/40-verify.sh"
