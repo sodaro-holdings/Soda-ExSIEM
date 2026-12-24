@@ -1,0 +1,14 @@
+name: Intake gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  gate:
+    uses: sodaro-holdings/cyber-training/.github/workflows/intake-gate.yml@b9d7112dc5f698d66840cc77fbed1393eedde993
+    with:
+      gate-ref: b9d7112dc5f698d66840cc77fbed1393eedde993
+    permissions:
+      contents: read
+      pull-requests: read
