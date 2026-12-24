@@ -8,7 +8,7 @@ ufw status | grep -q "Status: active" || die "ufw is not active. Run scripts/10-
 say "Source: $EXSIEM_REPO at $EXSIEM_REF"
 if [[ ! -d "$EXSIEM_SRC/.git" ]]; then
     install -d -m 0755 "$(dirname "$EXSIEM_SRC")"
-    git clone --quiet "$EXSIEM_REPO" "$EXSIEM_SRC"
+    git clone --filter=blob:none --quiet "$EXSIEM_REPO" "$EXSIEM_SRC"
 fi
 git -C "$EXSIEM_SRC" fetch --quiet origin
 git -C "$EXSIEM_SRC" -c advice.detachedHead=false checkout --quiet --detach "$EXSIEM_REF"
@@ -17,6 +17,20 @@ head=$(git -C "$EXSIEM_SRC" rev-parse HEAD)
 [[ -z "$(git -C "$EXSIEM_SRC" status --porcelain)" ]] || die "The clone at $EXSIEM_SRC has local changes. Inspect them before installing."
 ok "Pinned: $head (ExSIEM $(cat "$EXSIEM_SRC/VERSION" 2>/dev/null || echo '?'))"
 echo "  install.sh sha256: $(sha256sum "$EXSIEM_SRC/install.sh" | cut -d' ' -f1)"
+
+if [[ "${BACKUP_PG_BEFORE_INSTALL:-yes}" == "yes" ]] && systemctl is-active --quiet postgresql 2>/dev/null; then
+    pg_bak_dir="/var/backups/soda-exsiem"
+    install -d -m 0700 "$pg_bak_dir"
+    pg_bak="$pg_bak_dir/pg-pre-install-$(date +%Y%m%d-%H%M%S).sql.gz"
+    say "Backing up existing PostgreSQL cluster before install -> $pg_bak"
+    if su - postgres -c "pg_dumpall" | gzip > "$pg_bak"; then
+        chmod 600 "$pg_bak"
+        ok "PostgreSQL backup saved: $pg_bak ($(du -h "$pg_bak" | cut -f1))"
+    else
+        warn "PostgreSQL pre-install dump failed; check PostgreSQL health before continuing"
+    fi
+fi
+
 args=(--mode standalone)
 case "$TLS_MODE" in
     self-signed) args+=(--tls-self-signed) ;;
@@ -26,6 +40,9 @@ esac
 [[ -n "${TLS_SERVER_NAME:-}" ]] && args+=(--tls-server-name "$TLS_SERVER_NAME")
 [[ "${NO_PHONE_HOME:-yes}" == "yes" ]] && args+=(--no-phone-home)
 [[ "${ENABLE_BEATS:-no}" == "yes" ]] && args+=(--enable-beats)
+[[ -n "${AI_ENDPOINTS:-}" ]] && args+=(--ai-endpoints "$AI_ENDPOINTS")
+[[ "${ASSUME_YES:-no}" == "yes" ]] && args+=(--yes)
+
 say "Will run, as root, from the pinned clone:"
 echo "  cd $EXSIEM_SRC && bash install.sh ${args[*]}"
 if [[ "$reviewed" != yes ]]; then
