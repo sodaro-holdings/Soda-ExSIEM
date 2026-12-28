@@ -6,9 +6,9 @@ on:
 permissions: {}
 jobs:
   gate:
-    uses: sodaro-holdings/cyber-training/.github/workflows/intake-gate.yml@b9d7112dc5f698d66840cc77fbed1393eedde993
+    uses: sodaro-holdings/cyber-training/.github/workflows/intake-gate.yml@5dd550d736efe7aa0d91bd8a408e6242af1f2ea5
     with:
-      gate-ref: b9d7112dc5f698d66840cc77fbed1393eedde993
+      gate-ref: 5dd550d736efe7aa0d91bd8a408e6242af1f2ea5
     permissions:
       contents: read
       pull-requests: read
