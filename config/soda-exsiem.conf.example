@@ -19,6 +19,11 @@ TLS_SERVER_NAME=""     # optional DNS name, e.g. siem.example.internal
 # Installer options.
 NO_PHONE_HOME="yes"    # yes = pass --no-phone-home (installer still uses the network for packages)
 ENABLE_BEATS="no"      # yes = open the Beats listener on 5044. Leave no unless you set a token or client CA.
+AI_ENDPOINTS=""        # optional comma-separated OpenAI/Ollama URLs, e.g. http://127.0.0.1:11434
+ASSUME_YES="no"        # yes = pass --yes to ExSIEM install.sh (non-interactive after code review)
+
+# Pre-install safety on shared hosts.
+BACKUP_PG_BEFORE_INSTALL="yes"    # yes = dump existing PostgreSQL cluster to /var/backups/soda-exsiem before install
 
 # Syslog: yes = only accept senders that have a Log Source in the console (SYSLOG_REQUIRE_SOURCE_MATCH=1).
 STRICT_SYSLOG="no"

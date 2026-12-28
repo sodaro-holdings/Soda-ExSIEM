@@ -1,6 +1,6 @@
 # What runs where
 
-One Ubuntu Server 24.04 LTS host, installed by ExSIEM's own `install.sh` in standalone mode with HTTPS.
+One Ubuntu Server 24.04 or 26.04 LTS host, installed by ExSIEM's own `install.sh` in standalone mode with HTTPS.
 
 | Port | Service | Who can reach it (after 30-lockdown-firewall.sh) |
 |---|---|---|
@@ -20,6 +20,7 @@ One Ubuntu Server 24.04 LTS host, installed by ExSIEM's own `install.sh` in stan
 | `/etc/exsiem/installer-ufw-rules` | the firewall rules ExSIEM's installer opened |
 | `/etc/cron.d/exsiem-backup` | ExSIEM's nightly data backup |
 | `/var/backups/exsiem` | state for ExSIEM's `exsiem-update` and `exsiem-rollback` helpers |
+| `/var/backups/soda-exsiem` | pre-install PostgreSQL cluster dumps (`pg_dumpall`) created by `20-install-exsiem.sh` |
 | `/var/log/exsiem-installer/install.log` | the install log (mode 600: it contains the database URL) |
 
 Syslog senders with no Log Source in the console are accepted only from private and reserved address ranges by default. `STRICT_SYSLOG=yes` sets `SYSLOG_REQUIRE_SOURCE_MATCH=1`, so only registered Log Sources are accepted.
