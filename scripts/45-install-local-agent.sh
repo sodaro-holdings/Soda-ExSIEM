@@ -162,7 +162,15 @@ AGENT_CFG_LOG_SOURCES="${AGENT_LOG_SOURCES:-/var/log/auth.log /var/log/syslog /v
 AGENT_CFG_OS_LOG="${AGENT_ENABLE_OS_LOG:-yes}" \
 AGENT_CFG_FIM="${AGENT_ENABLE_FIM:-yes}" \
 AGENT_CFG_PROC="${AGENT_ENABLE_PROCESS_MONITOR:-yes}" \
+AGENT_CFG_PROC_EXEC="${AGENT_ENABLE_PROCESS_EXEC:-yes}" \
+AGENT_CFG_SCA="${AGENT_ENABLE_SCA:-yes}" \
+AGENT_CFG_ROOTCHECK="${AGENT_ENABLE_ROOTCHECK:-yes}" \
+AGENT_CFG_PERSISTENCE="${AGENT_ENABLE_PERSISTENCE:-yes}" \
+AGENT_CFG_IDENTITY="${AGENT_ENABLE_IDENTITY:-yes}" \
+AGENT_CFG_NETMON="${AGENT_ENABLE_NETWORK_MONITOR:-yes}" \
+AGENT_CFG_CREDGUARD="${AGENT_ENABLE_CREDENTIAL_GUARD:-yes}" \
 AGENT_CFG_SELFPROTECT="${AGENT_ENABLE_SELF_PROTECTION:-yes}" \
+AGENT_CFG_LIVE_QUERY="${AGENT_ENABLE_LIVE_QUERY:-no}" \
 AGENT_CFG_ACTIVE_RESP="${AGENT_ENABLE_ACTIVE_RESPONSE:-no}" \
 AGENT_CFG_REMOTE_UPGRADE="${AGENT_ENABLE_REMOTE_UPGRADE:-no}" \
 python3 - <<'PY'
@@ -204,7 +212,14 @@ cfg["logSources"] = log_sources
 cfg["enableSyslog"] = False
 cfg["enableOsLog"] = yes("AGENT_CFG_OS_LOG", True)
 cfg["enableProcessMonitor"] = yes("AGENT_CFG_PROC", True)
+cfg["enableProcessExec"] = yes("AGENT_CFG_PROC_EXEC", True)
 cfg["enableFim"] = yes("AGENT_CFG_FIM", True)
+cfg["enableSca"] = yes("AGENT_CFG_SCA", True)
+cfg["enableRootcheck"] = yes("AGENT_CFG_ROOTCHECK", True)
+cfg["enablePersistence"] = yes("AGENT_CFG_PERSISTENCE", True)
+cfg["enableIdentity"] = yes("AGENT_CFG_IDENTITY", True)
+cfg["enableNetworkMonitor"] = yes("AGENT_CFG_NETMON", True)
+cfg["enableCredentialGuard"] = yes("AGENT_CFG_CREDGUARD", True)
 
 default_fim = [
     "/etc/passwd", "/etc/shadow", "/etc/sudoers", "/etc/group",
@@ -215,6 +230,7 @@ default_fim = [
 cfg["fimPaths"] = [p for p in dict.fromkeys(default_fim) if p and os.path.isfile(p)]
 
 cfg["enableSelfProtection"] = yes("AGENT_CFG_SELFPROTECT", True)
+cfg["enableLiveQuery"] = yes("AGENT_CFG_LIVE_QUERY", False)
 cfg["enableActiveResponse"] = yes("AGENT_CFG_ACTIVE_RESP", False)
 cfg["enableRemoteUpgrade"] = yes("AGENT_CFG_REMOTE_UPGRADE", False)
 cfg["enableAutoUpgrade"] = False
@@ -229,7 +245,10 @@ os.replace(tmp_path, out_path)
 PY
 chown root:root "$AGENT_CONFIG"
 chmod 0600 "$AGENT_CONFIG"
-ok "Wrote $AGENT_CONFIG (tlsVerify=$([[ -n "$server_ca_path" ]] && echo true || echo "pinned-sha256"), osLog=${AGENT_ENABLE_OS_LOG:-yes}, fim=${AGENT_ENABLE_FIM:-yes}, activeResponse=${AGENT_ENABLE_ACTIVE_RESPONSE:-no}, remoteUpgrade=${AGENT_ENABLE_REMOTE_UPGRADE:-no})"
+# Clear any cached runtime overlay so updated settings in soda-exsiem.conf take effect
+# immediately on restart (central console overrides, if any, are re-pulled automatically).
+rm -f "$AGENT_DIR/agent-runtime-config.json"
+ok "Wrote $AGENT_CONFIG (tlsVerify=$([[ -n "$server_ca_path" ]] && echo true || echo "pinned-sha256"), osLog=${AGENT_ENABLE_OS_LOG:-yes}, fim=${AGENT_ENABLE_FIM:-yes}, sca=${AGENT_ENABLE_SCA:-yes}, rootcheck=${AGENT_ENABLE_ROOTCHECK:-yes}, persist=${AGENT_ENABLE_PERSISTENCE:-yes}, identity=${AGENT_ENABLE_IDENTITY:-yes}, netmon=${AGENT_ENABLE_NETWORK_MONITOR:-yes}, procExec=${AGENT_ENABLE_PROCESS_EXEC:-yes}, credGuard=${AGENT_ENABLE_CREDENTIAL_GUARD:-yes}, activeResponse=${AGENT_ENABLE_ACTIVE_RESPONSE:-no}, remoteUpgrade=${AGENT_ENABLE_REMOTE_UPGRADE:-no})"
 
 # Seed the journald cursor on first install so exsiem-oslog.js starts with --after-cursor
 # instead of --since "now" (which returns zero rows and leaves the cursor unset).
@@ -265,7 +284,7 @@ ExecStart=${NODE_BIN} ${AGENT_DIR}/exsiem-boot.js
 Restart=always
 RestartSec=10
 UMask=0077
-ProtectHome=yes
+ProtectHome=read-only
 PrivateTmp=yes
 ProtectKernelModules=yes
 

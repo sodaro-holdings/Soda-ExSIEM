@@ -32,7 +32,15 @@ AGENT_LOG_SOURCES="/var/log/auth.log /var/log/syslog /var/log/nginx/access.log /
 AGENT_ENABLE_OS_LOG="yes"          # collect Linux journald logs (sshd, sudo, systemd, cron, ufw, warning+)
 AGENT_ENABLE_FIM="yes"             # file integrity monitoring (critical /etc files + /opt/exsiem/.env + TLS cert)
 AGENT_ENABLE_PROCESS_MONITOR="yes" # process monitoring
+AGENT_ENABLE_PROCESS_EXEC="yes"    # real-time process execution and process-tree lineage
+AGENT_ENABLE_SCA="yes"             # Security Configuration Assessment (Linux baseline benchmark)
+AGENT_ENABLE_ROOTCHECK="yes"       # rootkit and SUID/world-writable anomaly checks
+AGENT_ENABLE_PERSISTENCE="yes"     # persistence/autoruns monitoring (cron, systemd, shell profiles)
+AGENT_ENABLE_IDENTITY="yes"        # local account, sudoers, and SSH authorized_keys monitoring
+AGENT_ENABLE_NETWORK_MONITOR="yes" # live network connection and C2 beaconing monitoring
+AGENT_ENABLE_CREDENTIAL_GUARD="yes" # credential-theft (/etc/shadow, ptrace) monitoring
 AGENT_ENABLE_SELF_PROTECTION="yes" # detect tampering with agent files or config
+AGENT_ENABLE_LIVE_QUERY="no"       # read-only on-demand host queries from the console (opt-in)
 AGENT_ENABLE_ACTIVE_RESPONSE="no"  # keep no on the SIEM host itself unless opted in
 AGENT_ENABLE_REMOTE_UPGRADE="no"   # keep no so upgrades stay pinned to EXSIEM_REF
 

@@ -26,4 +26,4 @@ One Ubuntu Server 24.04 LTS host, installed by ExSIEM's own `install.sh` in stan
 
 Syslog senders with no Log Source in the console are accepted only from private and reserved address ranges by default. `STRICT_SYSLOG=yes` sets `SYSLOG_REQUIRE_SOURCE_MATCH=1`, so only registered Log Sources are accepted.
 
-The local endpoint agent ships `journald` events, configured local log files, FIM changes, and process metrics to `https://127.0.0.1/api/agents/logs` over loopback HTTPS, verified against the active server certificate's SHA-256 fingerprint. It does not open any listening ports (`enableSyslog: false`).
+The local endpoint agent ships `journald` events, configured local log files, FIM changes, SCA compliance checks, rootcheck audits, persistence/identity diffs, live network and process-execution telemetry, credential-guard alerts, and self-protection events to `https://127.0.0.1/api/agents/logs` over loopback HTTPS, verified against the active server certificate's SHA-256 fingerprint. It does not open any listening ports (`enableSyslog: false`), and leaves `enableLiveQuery`, `enableActiveResponse`, and `enableRemoteUpgrade` off by default.

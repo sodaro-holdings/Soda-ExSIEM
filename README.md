@@ -8,7 +8,7 @@ ExSIEM's own installer does the heavy lifting. Soda-ExSIEM wraps it with the ste
 
 ## What you get
 - ExSIEM standalone: PostgreSQL, nginx with HTTPS from the first boot, the app bound to 127.0.0.1.
-- Optional hardened local endpoint agent (`exsiem-agent`) copied from the same pinned checkout, reporting this host's logs (`journald`, local log files, FIM, process monitor) to `https://127.0.0.1` with SHA-256 certificate pinning.
+- Optional hardened local endpoint agent (`exsiem-agent`) copied from the same pinned checkout, reporting this host's logs and telemetry (`journald`, local log files, FIM, SCA, rootcheck, persistence, identity, network/process execution, credential guard, self-protection) to `https://127.0.0.1` with SHA-256 certificate pinning.
 - A default-deny firewall: SSH and the console only from your admin networks, syslog only from your log networks, and optional HTTPS-only `AGENT_CIDRS` for remote agents.
 - Automatic security updates, phone-home off, Beats off.
 - One pinned ExSIEM commit (`0a9542a`, Dec 23 2026), checked before it runs.
