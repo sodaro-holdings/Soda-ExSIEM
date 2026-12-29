@@ -14,6 +14,12 @@ for c in $ADMIN_CIDRS; do
     ufw allow from "$c" to any port 443 proto tcp comment 'soda-exsiem https' >/dev/null
     ufw allow from "$c" to any port 80 proto tcp comment 'soda-exsiem http->https' >/dev/null
 done
+if [[ -n "${AGENT_CIDRS:-}" ]]; then
+    say "Remote endpoint agents (HTTPS 443 only) from AGENT_CIDRS"
+    for c in $AGENT_CIDRS; do
+        ufw allow from "$c" to any port 443 proto tcp comment 'soda-exsiem agent https' >/dev/null
+    done
+fi
 say "Syslog 5514 from SYSLOG_CIDRS"
 for c in $SYSLOG_CIDRS; do
     ufw allow from "$c" to any port 5514 proto udp comment 'soda-exsiem syslog' >/dev/null

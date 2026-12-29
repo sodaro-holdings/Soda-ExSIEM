@@ -9,6 +9,7 @@ EXSIEM_SRC="/opt/src/ExSIEM"  # root-owned clone the installer runs from
 # Who may reach the server. Space-separated IPv4 CIDRs. Replace the examples.
 ADMIN_CIDRS="192.168.10.0/24"     # SSH (22) and the web console (80 redirect, 443)
 SYSLOG_CIDRS="192.168.10.0/24"    # log senders: syslog 5514 UDP and TCP
+AGENT_CIDRS=""                    # optional remote agents: HTTPS 443 only (no SSH). Leave empty for local agent only.
 
 # Web console certificate: self-signed (default) or own.
 TLS_MODE="self-signed"
@@ -22,6 +23,18 @@ ENABLE_BEATS="no"      # yes = open the Beats listener on 5044. Leave no unless 
 
 # Syslog: yes = only accept senders that have a Log Source in the console (SYSLOG_REQUIRE_SOURCE_MATCH=1).
 STRICT_SYSLOG="no"
+
+# Local endpoint agent (scripts/45-install-local-agent.sh). Never put tokens or API keys in this file.
+AGENT_URL="https://127.0.0.1"      # local ExSIEM server via nginx HTTPS on loopback
+AGENT_HOSTNAME=""                  # empty = this host's hostname
+AGENT_INTERVAL="30"                # reporting interval in seconds
+AGENT_LOG_SOURCES="/var/log/auth.log /var/log/syslog /var/log/nginx/access.log /var/log/nginx/error.log"
+AGENT_ENABLE_OS_LOG="yes"          # collect Linux journald logs (sshd, sudo, systemd, cron, ufw, warning+)
+AGENT_ENABLE_FIM="yes"             # file integrity monitoring (critical /etc files + /opt/exsiem/.env + TLS cert)
+AGENT_ENABLE_PROCESS_MONITOR="yes" # process monitoring
+AGENT_ENABLE_SELF_PROTECTION="yes" # detect tampering with agent files or config
+AGENT_ENABLE_ACTIVE_RESPONSE="no"  # keep no on the SIEM host itself unless opted in
+AGENT_ENABLE_REMOTE_UPGRADE="no"   # keep no so upgrades stay pinned to EXSIEM_REF
 
 # Where 60-backup-secrets.sh writes its archive (root-only). Copy the archive off the server.
 SECRETS_BACKUP_DIR="/root/exsiem-secrets"

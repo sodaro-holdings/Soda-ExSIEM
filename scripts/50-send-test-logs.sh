@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
-# 50: send 30 fake failed SSH logins and one success from a reserved documentation address (RFC 5737),
-# so you can watch ExSIEM raise a brute-force detection (MITRE ATT&CK T1110). Fake data only.
+# 50: send test events so you can verify log ingestion and detections. Fake data only.
+#   Default: 30 fake failed SSH logins + 1 success over UDP 5514 (RFC 5737 address 203.0.113.44, MITRE T1110).
+#   --agent: write a tagged warning + sshd auth test event into local journald so the local ExSIEM agent ships it.
 source "$(dirname "$0")/common.sh"
+if [[ "${1:-}" == "--agent" ]]; then
+    command -v logger >/dev/null || die "logger missing (util-linux)"
+    systemctl is-active --quiet "$AGENT_SERVICE" || die "$AGENT_SERVICE is not running. Run scripts/45-install-local-agent.sh first."
+    marker="soda-exsiem-agent-test-$(date +%s)"
+    say "Writing local test events to journald (marker: $marker)"
+    logger -p auth.warning -t sshd "Failed password for invalid user soda-test from 203.0.113.44 port 52999 ssh2 [$marker]"
+    logger -p daemon.warning -t soda-exsiem-test "Local ExSIEM agent log pipeline test [$marker]"
+    ok "Logged to local journald. Wait ~60s, then search Log Search for '$marker'."
+    exit 0
+fi
 target="${1:-127.0.0.1}"; attacker="203.0.113.44"
 command -v nc >/dev/null || die "netcat missing: sudo apt-get install -y netcat-openbsd"
 say "Sending 31 fake sshd lines to $target:5514/udp"
